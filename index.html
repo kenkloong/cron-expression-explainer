@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron Expression Explainer</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; }
+  input { width: 100%; box-sizing: border-box; font: 1.1rem ui-monospace, monospace; padding: .6rem; }
+  .presets button { margin: .4rem .3rem 0 0; padding: .3rem .7rem; cursor: pointer; }
+  #error { color: #b00020; min-height: 1.5em; }
+  code { background: #eee; padding: 0 .3em; border-radius: 3px; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } code { background: #333; } }
+</style>
+</head>
+<body>
+<h1>Cron Expression Explainer</h1>
+<p>Type a 5-field cron expression
+(<code>minute hour day-of-month month day-of-week</code>) to see what it means
+and when it runs next, in your local timezone.</p>
+<input id="expr" value="30 9 * * MON-FRI" spellcheck="false" aria-label="Cron expression">
+<div class="presets">
+  <button data-expr="*/15 * * * *">every 15 minutes</button>
+  <button data-expr="0 0 * * *">daily at midnight</button>
+  <button data-expr="0 9 1 * *">9am on the 1st</button>
+  <button data-expr="0 0 29 2 *">Feb 29</button>
+</div>
+<p id="error"></p>
+<p id="summary"></p>
+<h2>Next 5 runs</h2>
+<ul id="runs"></ul>
+<script src="cron.js"></script>
+<script>
+  const expr = document.getElementById("expr");
+  function render() {
+    const error = document.getElementById("error");
+    const summary = document.getElementById("summary");
+    const runs = document.getElementById("runs");
+    try {
+      summary.textContent = describe(expr.value);
+      const next = nextRuns(expr.value, 5);
+      runs.innerHTML = next.length
+        ? next.map(d => "<li>" + d.toLocaleString() + "</li>").join("")
+        : "<li>No run found in the next two years.</li>";
+      error.textContent = "";
+    } catch (e) {
+      error.textContent = e.message;
+      summary.textContent = "";
+      runs.innerHTML = "";
+    }
+  }
+  expr.addEventListener("input", render);
+  document.querySelectorAll(".presets button").forEach(btn =>
+    btn.addEventListener("click", () => { expr.value = btn.dataset.expr; render(); }));
+  render();
+</script>
+</body>
+</html>
